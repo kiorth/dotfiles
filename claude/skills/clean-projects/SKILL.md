@@ -10,7 +10,8 @@ Compile a list of things that are safe to remove, show it, and delete **only wha
 the user picks**. Two phases, and phase 1 is read-only. Invoking this skill is a go-ahead
 to *scan and propose*, never to delete.
 
-`$WORK` = `/scratch/phys/t30411_sckagome`. Scope is the project in `$ARGUMENTS`
+`$WORK` is the environment variable of that name (`echo $WORK`); never assume a fixed
+path. Scope is the project in `$ARGUMENTS`
 (default: the project containing the cwd). Never sweep other projects along.
 
 Load the `reporting` skill for the closing table if it applies. Deleting data is
@@ -63,6 +64,31 @@ list and the answer).
 Large trees on scratch make `du`/`find` slow. Run the sweep in a subagent
 (Explore, "medium") or in the background and keep only the findings here. Do not
 delete during the sweep.
+
+### Lustre discipline — this is a shared metadata server
+
+Roihu's scratch is Lustre, and CSC's AI agent policy names recursive `find`/`grep`
+over large directories as a disruption to every other user on the filesystem. The
+sweep is bound by all of these:
+
+- **Never scan above the project.** `$ARGUMENTS` or the project containing the cwd,
+  nothing wider. No sweep rooted at `$WORK`, `/scratch/project_2022245` or `/scratch`.
+- **Bound the depth.** Enumerate job dirs with `find <project> -maxdepth 3 -type d`,
+  then descend only into the ones that survived the guards. Do not run an unbounded
+  `find <project>` to collect every file.
+- **Prefer `lfs find` to `find`** for anything that must cross many directories: it
+  queries the MDS directly instead of stat-ing every entry.
+- **One `du` pass, on candidates only.** `du -sh` on the shortlist after the guards,
+  never `du` on the whole project to go looking for size. `tmp/`-heavy job dirs can
+  hold millions of `*.wfc*` files; `du` on those is the expensive call, so take the
+  size of the directory and do not enumerate its contents.
+- **Grep narrowly.** The Category B reference check greps named files
+  (`status.md`, `README.md`, `master.sh`, `*.in`, notebooks) — pass those paths
+  explicitly. No `grep -r` over the project tree, and never over `tmp/` or `.save/`.
+- **Query Slurm once** (guard 1). No polling, no re-running `squeue` per candidate;
+  re-check only the picked items in phase 2.
+- If the sweep is taking minutes of wall time on the login node, stop and say so
+  rather than pushing harder — the login-node budget is one core, under 1 GiB, minutes.
 
 ### Category A — tmp and scratch
 
