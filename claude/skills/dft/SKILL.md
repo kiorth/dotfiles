@@ -11,7 +11,8 @@ explicitly asked.
 
 ## 0. Orientation (do this first, every time)
 
-- `$WORK` = `/scratch/phys/t30411_sckagome`.
+- `$WORK` is the environment variable of that name; it differs per cluster. Read it
+  with `echo $WORK` and never assume a fixed path.
 - **A project is an immediate child directory of `$WORK`** (e.g. `$WORK/KNbO3`,
   `$WORK/theo-failure-tests`, `$WORK/Nb`). Everything below it — space groups,
   `doping/`, `ce/`, individual configs — belongs to that one project.

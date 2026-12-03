@@ -7,7 +7,8 @@ argument-hint: <project-dir> [what the project is for]
 # init-project
 
 Bring one project folder under the workflow described in `$WORK/CLAUDE.md`.
-`$WORK` = `/scratch/phys/t30411_sckagome`. **A project is an immediate child of
+`$WORK` is the environment variable of that name (`echo $WORK`); it differs per
+cluster, so never assume a fixed path. **A project is an immediate child of
 `$WORK`.** Invoking this skill on a project is the user's go-ahead for **that project
 only**. Never sweep other folders along with it.
 
