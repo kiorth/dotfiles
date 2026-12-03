@@ -126,3 +126,11 @@ rp() {
     local dest="${1:-.}"
     rsync -avz "$src" "$dest"
 }
+
+add2PATH() {
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+    export PATH
+}
